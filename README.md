@@ -62,10 +62,19 @@ sudo apt install python3-vcstool python3-serial python3-smbus2 python3-yaml \
 cd ros2_ws && vcs import src/externes < musia.repos
 rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install && source install/setup.bash
-ls -l /dev/serial/by-id/      # reporter les chemins de l'Arduino et du lidar dans config/robot.yaml
+ls -l /dev/serial/by-id/      # reporter le chemin du lidar dans config/robot.yaml
 ```
 
-- **Firmware** : ouvrir `firmware/musia_base/musia_base.ino` dans l'IDE Arduino et téléverser sur l'UNO. Aucune bibliothèque n'est nécessaire.
+- **Firmware** : ouvrir `firmware/musia_base/musia_base.ino` dans l'IDE Arduino et téléverser sur l'UNO depuis un PC. Aucune bibliothèque n'est nécessaire. **Débrancher le fil de D0 pendant le téléversement** : D0/D1 sont partagés avec la puce USB de l'UNO.
+- **UART du GPIO** (l'Arduino y est relié, voir Câblage) : Ubuntu y met la console série et un écran de connexion. Les retirer une fois pour toutes, avant de brancher l'Arduino :
+
+  ```bash
+  sudo sed -i 's/console=serial0,115200 //' /boot/firmware/cmdline.txt
+  sudo systemctl disable --now serial-getty@ttyAMA0.service
+  sudo reboot
+  ```
+
+  Après le redémarrage, `cat /proc/consoles` ne doit plus citer `ttyAMA0`.
 - **Servo** : le PWM matériel du Pi 5 s'active par une ligne `dtoverlay=pwm…` dans `/boot/firmware/config.txt`. Le numéro de `pwmchip` et le canal de GPIO 12 sont à vérifier (`ls /sys/class/pwm`), puis à reporter dans `robot.yaml`.
 
 ### 2. Moteurs, roues en l'air
@@ -158,7 +167,21 @@ Les points sont enregistrés sur le Pi, dans `~/.config/musia/points.json`.
 | I²C SDA / SCL (IMU 0x68, INA219 0x40) | GPIO 2 / 3 (3 / 5) | Par le connecteur de module |
 | Servo de la tête, signal | GPIO 12 (32) | PWM matériel ; broche libre du connecteur de module |
 | I²S : BCLK, LRCLK, DIN micro, DOUT ampli | GPIO 18, 19, 20, 21 (12, 35, 38, 40) | Réservées pour la voix (en pause) : pas de PWM sur 18 et 19 |
-| Arduino, lidar, webcam | USB | Ports nommés par `/dev/serial/by-id/` |
+| Arduino (carte moteur) | GPIO 14 TX, GPIO 15 RX (8, 10) + GND (6) | UART `/dev/ttyAMA0`, 115 200 bauds. Pont diviseur obligatoire, voir ci-dessous |
+| Lidar, webcam | USB | Lidar nommé par `/dev/serial/by-id/` |
+
+### Arduino sur l'UART du GPIO
+
+Le Pi est en 3,3 V, l'UNO en 5 V : **le signal qui va de l'Arduino vers le Pi doit être abaissé**, sinon le 5 V entre dans le GPIO et peut l'abîmer.
+
+| Pi 5 (broche physique) | Liaison | Arduino UNO |
+|---|---|---|
+| 8 — GPIO 14, TX | fil direct (3,3 V suffit à l'UNO) | D0, RX |
+| 10 — GPIO 15, RX | D1 → 1 kΩ → broche 10, et 2 kΩ entre la broche 10 et GND | D1, TX |
+| 6 — GND | fil direct, **obligatoire** | GND |
+
+- **Alimentation de l'UNO** : par Vin depuis le pack 2 × 18650 (7,4 V) ou par le shield. Ne pas relier le 5 V du Pi au 5 V de l'Arduino.
+- Sans câble USB, ouvrir le port ne redémarre plus l'Arduino : `base_node` l'interroge par un ping (trame `P`), auquel il répond par `H musia_base 2.0`.
 
 Alimentez le servo par un 5 V séparé de celui du Pi, avec une masse commune. Ses pointes de courant peuvent sinon faire redémarrer le Pi.
 

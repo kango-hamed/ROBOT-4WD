@@ -6,7 +6,7 @@
 
 base_node:
   ros__parameters:
-    serial_port: /dev/serial/by-id/CHANGER-arduino
+    serial_port: /dev/ttyAMA0     # UART du GPIO 14/15 (Arduino câblé sur D0/D1, voir README, Câblage)
     baud_rate: 115200
     cmd_timeout_s: 0.5
     track_m: 0.150                # voie (CAO)
