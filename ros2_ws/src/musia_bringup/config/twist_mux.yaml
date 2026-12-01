@@ -8,6 +8,9 @@
 # Une source se tait plus de « timeout » secondes : la suivante reprend.
 twist_mux:
   ros__parameters:
+    # Jazzy : twist_mux attend et publie du TwistStamped par défaut. Tout MUSIA parle en Twist
+    # (page de pilotage, base_node) : sans cette ligne, les consignes sont ignorées en silence.
+    use_stamped: false
     topics:
       pilote:
         topic: cmd_vel_teleop
