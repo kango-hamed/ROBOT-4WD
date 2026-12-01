@@ -157,7 +157,7 @@ Les points sont enregistrés sur le Pi, dans `~/.config/musia/points.json`.
 - le pilote lidar avec le STL-19P (réglé comme un LD19) ;
 - rf2o sous Jazzy ;
 - l'orientation du lidar et de l'IMU dans l'URDF ;
-- le type de message de twist_mux et de Nav2 sous Jazzy (`Twist` attendu partout ; si l'un publie `TwistStamped`, régler `enable_stamped_cmd_vel` ou `use_stamped`) ;
+- le type de message de Nav2 sous Jazzy (`Twist` attendu partout ; s'il publie `TwistStamped`, régler `enable_stamped_cmd_vel`). twist_mux : réglé (`use_stamped: false`) et vérifié le 01/12/2026 ;
 - la charge du Pi 5 avec slam_toolbox, Nav2 et la vidéo en même temps (baisser `image_size` ou désactiver la caméra si besoin).
 
 ## Câblage prévu sur le Pi 5
