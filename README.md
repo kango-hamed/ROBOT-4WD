@@ -180,7 +180,9 @@ Le Pi est en 3,3 V, l'UNO en 5 V : **le signal qui va de l'Arduino vers le Pi do
 | 10 — GPIO 15, RX | D1 → 1 kΩ → broche 10, et 2 kΩ entre la broche 10 et GND | D1, TX |
 | 6 — GND | fil direct, **obligatoire** | GND |
 
-- **Alimentation de l'UNO** : par Vin depuis le pack 2 × 18650 (7,4 V) ou par le shield. Ne pas relier le 5 V du Pi au 5 V de l'Arduino.
+- **Shield moteur Keyestudio enfiché sur l'UNO** : D0 et D1 se prennent sur les connecteurs du shield (rangée RX/TX ou broches 0/1 recopiées), pas sous la carte. Le shield utilise D2, D4, D5, D6 pour les moteurs : D0/D1 restent libres.
+- **Module Bluetooth** : le kit Keyestudio branche son module (HC-06 ou équivalent) sur le RX/TX du shield. **Le retirer** : sur la même ligne que le Pi, les deux émetteurs se battraient et le téléversement échouerait aussi.
+- **Alimentation de l'UNO** : par le shield, depuis le pack 2 × 18650 (bornier moteur, cavalier d'alimentation de l'Arduino en place), ou par Vin. Ne pas relier le 5 V du Pi au 5 V de l'Arduino ou du shield.
 - Sans câble USB, ouvrir le port ne redémarre plus l'Arduino : `base_node` l'interroge par un ping (trame `P`), auquel il répond par `H musia_base 2.0`.
 
 Alimentez le servo par un 5 V séparé de celui du Pi, avec une masse commune. Ses pointes de courant peuvent sinon faire redémarrer le Pi.
