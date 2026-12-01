@@ -6,7 +6,8 @@
 
 base_node:
   ros__parameters:
-    serial_port: /dev/ttyAMA0     # UART du GPIO 14/15 (Arduino câblé sur D0/D1, voir README, Câblage)
+    serial_port: /dev/serial/by-id/usb-Arduino__www.arduino.cc__0043_95932333432351B02212-if00   # UNO R3 en USB
+    # Option GPIO : /dev/ttyAMA0 (voir README, « Arduino sur l'UART du GPIO »)
     baud_rate: 115200
     cmd_timeout_s: 0.5
     track_m: 0.150                # voie (CAO)

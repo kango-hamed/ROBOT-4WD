@@ -62,7 +62,7 @@ sudo apt install python3-vcstool python3-serial python3-smbus2 python3-yaml \
 cd ros2_ws && vcs import src/externes < musia.repos
 rosdep install --from-paths src --ignore-src -y
 colcon build --symlink-install && source install/setup.bash
-ls -l /dev/serial/by-id/      # reporter le chemin du lidar dans config/robot.yaml
+ls -l /dev/serial/by-id/      # reporter les chemins de l'Arduino et du lidar dans config/robot.yaml
 ```
 
 - **Firmware** : ouvrir `firmware/musia_base/musia_base.ino` dans l'IDE Arduino et téléverser sur l'UNO depuis un PC. Aucune bibliothèque n'est nécessaire. **Débrancher le fil de D0 pendant le téléversement** : D0/D1 sont partagés avec la puce USB de l'UNO.
@@ -167,10 +167,11 @@ Les points sont enregistrés sur le Pi, dans `~/.config/musia/points.json`.
 | I²C SDA / SCL (IMU 0x68, INA219 0x40) | GPIO 2 / 3 (3 / 5) | Par le connecteur de module |
 | Servo de la tête, signal | GPIO 12 (32) | PWM matériel ; broche libre du connecteur de module |
 | I²S : BCLK, LRCLK, DIN micro, DOUT ampli | GPIO 18, 19, 20, 21 (12, 35, 38, 40) | Réservées pour la voix (en pause) : pas de PWM sur 18 et 19 |
-| Arduino (carte moteur) | GPIO 14 TX, GPIO 15 RX (8, 10) + GND (6) | UART `/dev/ttyAMA0`, 115 200 bauds. Pont diviseur obligatoire, voir ci-dessous |
-| Lidar, webcam | USB | Lidar nommé par `/dev/serial/by-id/` |
+| Arduino (carte moteur), lidar, webcam | USB | Ports série nommés par `/dev/serial/by-id/` |
 
-### Arduino sur l'UART du GPIO
+### Option : Arduino sur l'UART du GPIO (non utilisée pour l'instant)
+
+Libère un port USB. Sur le shield Keyestudio du kit 4WD, D0/D1 ne sortent que sur le petit connecteur jaune « 5V G RX TX » (celui du module Bluetooth), dont le sens des marquages reste à vérifier. Mettre alors `serial_port: /dev/ttyAMA0`.
 
 Le Pi est en 3,3 V, l'UNO en 5 V : **le signal qui va de l'Arduino vers le Pi doit être abaissé**, sinon le 5 V entre dans le GPIO et peut l'abîmer.
 
